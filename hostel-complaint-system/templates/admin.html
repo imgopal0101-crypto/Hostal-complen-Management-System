@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #eef1f7;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .navbar h1 {
+            font-size: 20px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-right a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-right a:hover {
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: none;
+            background: #e74c3c;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        .container {
+            padding: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 28px;
+            color: #2c3e50;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .complaint-card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            transition: 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .complaint-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .complaint-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .Open {
+            background: #ffe5e5;
+            color: #e74c3c;
+        }
+
+        .InProgress {
+            background: #fff4d6;
+            color: #f39c12;
+        }
+
+        .Resolved {
+            background: #e6f9f0;
+            color: #27ae60;
+        }
+
+        .student-info {
+            background: #f4f6fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        select,
+        input[type="text"] {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 13px;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 6px rgba(102, 126, 234, 0.4);
+        }
+
+        button.update-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        button.update-btn:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <h1>Admin Panel</h1>
+        <div class="nav-right">
+            <a href="/admin">Dashboard</a>
+
+            <form method="get" action="/logout">
+                <button class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <h2>Admin Dashboard</h2>
+
+        <div class="dashboard-grid">
+
+            {% for complaint in complaints %}
+            <div class="complaint-card">
+
+                <div>
+                    <div class="complaint-title">
+                        {{ complaint.title }}
+                    </div>
+
+                    <div class="status-badge 
+                        {% if complaint.status == 'Open' %}Open
+                        {% elif complaint.status == 'In Progress' %}InProgress
+                        {% else %}Resolved{% endif %}">
+                        {{ complaint.status }}
+                    </div>
+
+                    <div class="student-info">
+                        <p><strong>Student:</strong> {{ complaint.owner.name }}</p>
+                        <p><strong>Email:</strong> {{ complaint.owner.email }}</p>
+                    </div>
+                </div>
+
+                <form method="post" action="/update/{{ complaint.id }}">
+                    <select name="status">
+                        <option>Open</option>
+                        <option>In Progress</option>
+                        <option>Resolved</option>
+                    </select>
+
+                    <input type="text" name="remarks" placeholder="Add Remarks">
+
+                    <button type="submit" class="update-btn">Update</button>
+                </form>
+
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll("form").forEach(form => {
+            form.addEventListener("submit", function (e) {
+                const remarksInput = this.querySelector("input[name='remarks']");
+
+                if (!remarksInput.value.trim()) {
+                    e.preventDefault();
+                    alert("Remarks cannot be empty!");
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
